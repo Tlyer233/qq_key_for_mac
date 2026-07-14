@@ -1,0 +1,5 @@
+mac_keys.json
+__pycache__/
+*.pyc
+/tmp/
+.DS_Store
