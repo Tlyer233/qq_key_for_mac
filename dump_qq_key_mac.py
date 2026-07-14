@@ -75,10 +75,15 @@ def compile_scanner():
 def run_scanner(bin_path: Path, db_dir: str) -> dict:
     """sudo 运行扫描器，返回 {db_name: passphrase}"""
     cwd = str(SCRIPT_DIR)
-    print(f"[*] 扫描 QQ 进程内存 (需要 sudo, DB: {db_dir})...")
-    # 通过命令行参数传 db_dir (绕过 sudo 环境变量剥离)
+    # 用 Python 获取 QQ PID (非 sudo), 避免 C 程序内 pgrep 受 sudo 环境影响
+    pr = subprocess.run(["pgrep", "-x", "QQ"], capture_output=True, text=True)
+    qq_pid = pr.stdout.strip()
+    if not qq_pid:
+        raise RuntimeError("QQ 进程未找到, 请先登录 Mac QQ")
+    print(f"[*] 扫描 QQ 进程内存 (需要 sudo, PID={qq_pid}, DB: {db_dir})...")
+    # 通过命令行参数传 pid + db_dir (绕过 sudo 环境变量剥离)
     r = subprocess.run(
-        ["sudo", str(bin_path), "", db_dir],
+        ["sudo", str(bin_path), qq_pid, db_dir],
         cwd=cwd, capture_output=True, text=True
     )
     print(r.stdout)
