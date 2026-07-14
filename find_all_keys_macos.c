@@ -182,10 +182,15 @@ int main(int argc, char *argv[]) {
     printf("task_for_pid OK\n");
 
     /* ── 3. 收集所有 DB 文件的 salt ── */
-    /* 通过环境变量 QQ_NT_DB 传入数据库目录路径 */
-    const char *db_dir = getenv("QQ_NT_DB");
+    /* 优先使用命令行参数, 否则用环境变量 QQ_NT_DB */
+    const char *db_dir = NULL;
+    if (argc >= 3) {
+        db_dir = argv[2]; /* 命令行传入 (不依赖 sudo 环境变量传递) */
+    } else {
+        db_dir = getenv("QQ_NT_DB"); /* 回退: 环境变量 */
+    }
     if (!db_dir) {
-        fprintf(stderr, "ERROR: QQ_NT_DB env not set. Pass --db-dir to Python script.\n");
+        fprintf(stderr, "ERROR: db_dir not specified. Usage: %s [pid] <nt_db_path>\n", argv[0]);
         return 1;
     }
     printf("DB dir: %s\n", db_dir);

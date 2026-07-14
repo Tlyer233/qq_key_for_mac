@@ -75,10 +75,12 @@ def compile_scanner():
 def run_scanner(bin_path: Path, db_dir: str) -> dict:
     """sudo 运行扫描器，返回 {db_name: passphrase}"""
     cwd = str(SCRIPT_DIR)
-    env = os.environ.copy()
-    env["QQ_NT_DB"] = db_dir
     print(f"[*] 扫描 QQ 进程内存 (需要 sudo, DB: {db_dir})...")
-    r = subprocess.run(["sudo", str(bin_path)], cwd=cwd, env=env, capture_output=True, text=True)
+    # 通过命令行参数传 db_dir (绕过 sudo 环境变量剥离)
+    r = subprocess.run(
+        ["sudo", str(bin_path), "", db_dir],
+        cwd=cwd, capture_output=True, text=True
+    )
     print(r.stdout)
     if r.returncode != 0:
         raise RuntimeError(f"扫描失败 (exit {r.returncode}):\n{r.stderr}")
